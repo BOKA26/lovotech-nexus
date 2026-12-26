@@ -15,6 +15,7 @@ const Projects = () => {
   
   const { data: projects, isLoading, error } = useQuery({
     queryKey: ['projects'],
+    retry: 1,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('projects')
@@ -51,6 +52,9 @@ const Projects = () => {
   const filteredProjects = selectedCategory === "Tous" 
     ? projects 
     : projects?.filter(p => p.tags.includes(selectedCategory));
+
+  // Rien à montrer : pas de section vide ni de message d'erreur pour le visiteur.
+  if (error || (!isLoading && !projects?.length)) return null;
 
   return (
     <section id="projects" className="py-24 bg-gradient-to-b from-secondary/20 to-background">

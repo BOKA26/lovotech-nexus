@@ -89,8 +89,8 @@ const Footer = () => {
             <h4 className="font-bold text-lg mb-4">Contact</h4>
             <ul className="space-y-3 text-muted-foreground">
               <li>
-                <a href="mailto:bsk@offotechword.com" className="hover:text-primary transition-colors">
-                  bsk@offotechword.com
+                <a href="mailto:orso.boka28@gmail.com" className="hover:text-primary transition-colors">
+                  orso.boka28@gmail.com
                 </a>
               </li>
               <li>

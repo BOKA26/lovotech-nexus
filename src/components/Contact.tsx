@@ -160,8 +160,8 @@ const Contact = () => {
                 </div>
                 <div>
                   <h3 className="font-bold mb-1">Email</h3>
-                  <a href="mailto:bsk@offotechword.com" className="text-muted-foreground hover:text-primary transition-colors">
-                    bsk@offotechword.com
+                  <a href="mailto:orso.boka28@gmail.com" className="text-muted-foreground hover:text-primary transition-colors">
+                    orso.boka28@gmail.com
                   </a>
                 </div>
               </div>

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
+import { repondre } from "@/lib/assistant";
 
 type Message = {
   role: "user" | "assistant";
@@ -15,7 +16,7 @@ const ChatBot = () => {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Bonjour 👋 Je suis OffotechwordBot, votre assistant IA. Je peux vous aider à découvrir nos services, obtenir un audit gratuit, ou discuter de votre projet d'automatisation."
+      content: "Bonjour 👋 Je suis OffotechwordBot, votre assistant. Je peux vous aider à découvrir nos services, obtenir un audit gratuit, ou discuter de votre projet d'automatisation."
     }
   ]);
   const [input, setInput] = useState("");
@@ -29,93 +30,15 @@ const ChatBot = () => {
     }
   }, [messages]);
 
-  const streamChat = async (userMessages: Message[]) => {
-    const CHAT_URL = `https://psvxciccmshwdbuifkje.supabase.co/functions/v1/chat-offotechword`;
-    
+  const demander = async (question: string) => {
     try {
-      const resp = await fetch(CHAT_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-        },
-        body: JSON.stringify({ messages: userMessages }),
-      });
-
-      if (!resp.ok) {
-        if (resp.status === 429) {
-          toast({
-            title: "Limite atteinte",
-            description: "Trop de requêtes, veuillez réessayer dans quelques instants.",
-            variant: "destructive",
-          });
-          return;
-        }
-        if (resp.status === 402) {
-          toast({
-            title: "Service indisponible",
-            description: "Veuillez contacter l'administrateur.",
-            variant: "destructive",
-          });
-          return;
-        }
-        throw new Error("Échec de la connexion");
-      }
-
-      if (!resp.body) throw new Error("Pas de réponse");
-
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder();
-      let textBuffer = "";
-      let streamDone = false;
-      let assistantContent = "";
-
-      while (!streamDone) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        textBuffer += decoder.decode(value, { stream: true });
-
-        let newlineIndex: number;
-        while ((newlineIndex = textBuffer.indexOf("\n")) !== -1) {
-          let line = textBuffer.slice(0, newlineIndex);
-          textBuffer = textBuffer.slice(newlineIndex + 1);
-
-          if (line.endsWith("\r")) line = line.slice(0, -1);
-          if (line.startsWith(":") || line.trim() === "") continue;
-          if (!line.startsWith("data: ")) continue;
-
-          const jsonStr = line.slice(6).trim();
-          if (jsonStr === "[DONE]") {
-            streamDone = true;
-            break;
-          }
-
-          try {
-            const parsed = JSON.parse(jsonStr);
-            const content = parsed.choices?.[0]?.delta?.content as string | undefined;
-            if (content) {
-              assistantContent += content;
-              setMessages(prev => {
-                const last = prev[prev.length - 1];
-                if (last?.role === "assistant" && prev.length > userMessages.length) {
-                  return prev.map((m, i) =>
-                    i === prev.length - 1 ? { ...m, content: assistantContent } : m
-                  );
-                }
-                return [...prev, { role: "assistant", content: assistantContent }];
-              });
-            }
-          } catch {
-            textBuffer = line + "\n" + textBuffer;
-            break;
-          }
-        }
-      }
+      const reponse = await repondre(question);
+      setMessages((prev) => [...prev, { role: "assistant", content: reponse }]);
     } catch (error) {
       console.error(error);
       toast({
         title: "Erreur",
-        description: "Impossible de se connecter au chatbot.",
+        description: "L'assistant ne répond pas. Écrivez-nous sur WhatsApp au +225 07 57 70 59 86.",
         variant: "destructive",
       });
     }
@@ -130,7 +53,7 @@ const ChatBot = () => {
     setInput("");
     setIsLoading(true);
 
-    await streamChat(newMessages);
+    await demander(userMsg.content);
     setIsLoading(false);
   };
 
@@ -154,11 +77,11 @@ const ChatBot = () => {
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="fixed bottom-24 right-6 w-96 h-[500px] bg-background border border-border rounded-lg shadow-2xl flex flex-col z-50 animate-in slide-in-from-bottom-5">
+        <div className="fixed bottom-24 right-4 sm:right-6 w-[calc(100vw-2rem)] max-w-96 h-[500px] max-h-[calc(100vh-7rem)] bg-background border border-border rounded-lg shadow-2xl flex flex-col z-50 animate-in slide-in-from-bottom-5">
           {/* Header */}
           <div className="bg-primary text-primary-foreground p-4 rounded-t-lg">
             <h3 className="font-semibold text-lg">OffotechwordBot</h3>
-            <p className="text-sm opacity-90">Assistant IA</p>
+            <p className="text-sm opacity-90">Assistant</p>
           </div>
 
           {/* Messages */}
